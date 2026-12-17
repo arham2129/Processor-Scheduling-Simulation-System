@@ -2,9 +2,12 @@
 
 MultilevelQueueScheduler::MultilevelQueueScheduler(int userQuantum)
     : userQueue(userQuantum),
-      userTimeQuantum(userQuantum),
       lastFromSystem(false)
 {}
+
+void MultilevelQueueScheduler::set_user_time_quantum(int quantum) {
+    userQueue.set_time_quantum(quantum);
+}
 
 void MultilevelQueueScheduler::add_process_to_queue(Process& process) {
     // Priority < 2  => system process (FCFS, high priority)
@@ -33,5 +36,5 @@ bool MultilevelQueueScheduler::is_empty() const {
 int MultilevelQueueScheduler::get_time_quantum() const {
     // System processes run FCFS (quantum == 0 means "run to completion")
     if (lastFromSystem) return 0;
-    return userTimeQuantum;
+    return userQueue.get_time_quantum();
 }

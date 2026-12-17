@@ -216,7 +216,7 @@ static int display_menu(const std::string& algorithm,
     std::cout << "  +-----------------------------------------------------+\n";
     std::cout << "  |  1. Add a process                                   |\n";
     std::cout << "  |  2. Choose scheduling algorithm                     |\n";
-    std::cout << "  |  3. Update time quantum (RR / MLFQ only)            |\n";
+    std::cout << "  |  3. Update time quantum (RR / MLFQ / MLQ)           |\n";
     std::cout << "  |  4. Run simulation                                  |\n";
     std::cout << "  |  5. Save configuration to file                      |\n";
     std::cout << "  |  6. Load configuration from file                    |\n";
@@ -331,6 +331,7 @@ int main() {
         // ---- 1: Add a process ----
         if (choice == 1) {
             processes.push_back(create_process(processes));
+            simulationRun = false;
             std::cout << "  Process P" << processes.back().getProcessID()
                       << " added successfully.\n";
 
@@ -353,16 +354,24 @@ int main() {
                 std::cout << "  Please choose a scheduler first (option 2).\n";
             } else if (auto* rr = dynamic_cast<RoundRobinScheduler*>(scheduler)) {
                 timeQuantum = read_int("  New time quantum (>= 1): ", 1, 99999);
+                simulationRun = false;
                 rr->set_time_quantum(timeQuantum);
                 std::cout << "  Round Robin time quantum updated to " << timeQuantum << ".\n";
             } else if (auto* mlfq = dynamic_cast<MLFQScheduler*>(scheduler)) {
                 timeQuantum = read_int("  New base time quantum (>= 1): ", 1, 99999);
+                simulationRun = false;
                 mlfq->update_time_quantums({timeQuantum, timeQuantum * 2, timeQuantum * 4});
                 std::cout << "  MLFQ time quantums updated: Q0=" << timeQuantum
                           << "  Q1=" << timeQuantum * 2
                           << "  Q2=" << timeQuantum * 4 << "\n";
+            } else if (auto* mlq = dynamic_cast<MultilevelQueueScheduler*>(scheduler)) {
+                timeQuantum = read_int("  New user queue time quantum (>= 1): ", 1, 99999);
+                mlq->set_user_time_quantum(timeQuantum);
+                simulationRun = false;
+                std::cout << "  User queue time quantum updated to " << timeQuantum
+                          << ". System queue remains FCFS.\n";
             } else {
-                std::cout << "  Time quantum is only applicable to Round Robin and MLFQ.\n"
+                std::cout << "  Time quantum is only applicable to Round Robin, MLFQ and Multilevel Queue.\n"
                           << "  Current algorithm (" << algorithmName
                           << ") does not use a time quantum.\n";
             }
@@ -414,7 +423,9 @@ int main() {
             std::string loadedAlgorithm;
             int loadedQuantum = 0;
 
-            if (FileIO::load_configuration(processes, loadedAlgorithm, loadedQuantum, filename)) {
+            std::vector<Process> loadedProcesses;
+            if (FileIO::load_configuration(loadedProcesses, loadedAlgorithm, loadedQuantum, filename)) {
+                processes.swap(loadedProcesses);
                 algorithmName = loadedAlgorithm;
                 timeQuantum   = loadedQuantum;
 

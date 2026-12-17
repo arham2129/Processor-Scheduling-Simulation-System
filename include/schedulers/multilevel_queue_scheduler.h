@@ -19,7 +19,6 @@ class MultilevelQueueScheduler : public Scheduler {
 private:
     FCFSScheduler         systemQueue;
     RoundRobinScheduler   userQueue;
-    int                   userTimeQuantum;
     bool                  lastFromSystem; // true if last scheduled from system queue
 
 public:
@@ -28,6 +27,7 @@ public:
      */
     explicit MultilevelQueueScheduler(int userQuantum);
 
+    void     set_user_time_quantum(int quantum);
     void     add_process_to_queue(Process& process) override;
     Process* get_next_process()                     override;
     bool     is_empty()                       const override;

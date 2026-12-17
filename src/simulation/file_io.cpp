@@ -78,7 +78,16 @@ bool FileIO::load_configuration(std::vector<Process>& processes,
             return false;
         }
         try {
-            timeQuantum = std::stoi(line.substr(pos + prefix.size()));
+            const std::string value = line.substr(pos + prefix.size());
+            std::size_t end = 0;
+            timeQuantum = std::stoi(value, &end);
+            const bool needsQuantum = schedulingAlgorithm == "Round Robin"
+                || schedulingAlgorithm == "MLFQ" || schedulingAlgorithm == "Multilevel Queue";
+            if (value.find_first_not_of(" \t\r", end) != std::string::npos
+                    || (needsQuantum && (timeQuantum < 1 || timeQuantum > 99999))) {
+                std::cerr << "Error: Invalid time quantum for " << schedulingAlgorithm << ".\n";
+                return false;
+            }
         } catch (const std::exception& e) {
             std::cerr << "Error: Cannot parse time quantum from configuration file: "
                       << e.what() << "\n";

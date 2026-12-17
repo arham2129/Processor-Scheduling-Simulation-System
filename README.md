@@ -142,7 +142,7 @@ Launch the executable to enter the interactive CLI:
   +-----------------------------------------------------+
   |  1. Add a process                                   |
   |  2. Choose scheduling algorithm                     |
-  |  3. Update time quantum (RR / MLFQ only)            |
+  |  3. Update time quantum (RR / MLFQ / MLQ)           |
   |  4. Run simulation                                  |
   |  5. Save configuration to file                      |
   |  6. Load configuration from file                    |

@@ -331,6 +331,7 @@ int main() {
         // ---- 1: Add a process ----
         if (choice == 1) {
             processes.push_back(create_process(processes));
+            simulationRun = false;
             std::cout << "  Process P" << processes.back().getProcessID()
                       << " added successfully.\n";
 
@@ -422,7 +423,9 @@ int main() {
             std::string loadedAlgorithm;
             int loadedQuantum = 0;
 
-            if (FileIO::load_configuration(processes, loadedAlgorithm, loadedQuantum, filename)) {
+            std::vector<Process> loadedProcesses;
+            if (FileIO::load_configuration(loadedProcesses, loadedAlgorithm, loadedQuantum, filename)) {
+                processes.swap(loadedProcesses);
                 algorithmName = loadedAlgorithm;
                 timeQuantum   = loadedQuantum;
 
